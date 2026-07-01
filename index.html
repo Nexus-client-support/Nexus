@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Client Support — Client Support Operations, Done Right</title>
+<meta name="description" content="Nexus Client Support runs 24/7 helpdesk, onboarding and account operations for growing companies. 97% customer satisfaction, 98% employee satisfaction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --ink:#12181F;
+  --ink-soft:#2A333D;
+  --paper:#F5F6F3;
+  --paper-raised:#FFFFFF;
+  --line:#DEE1DB;
+  --line-soft:#EAEBE7;
+  --brand:#0F6E63;
+  --brand-deep:#0B4F47;
+  --brand-tint:#E4EFEC;
+  --amber:#E1863F;
+  --amber-tint:#FBEADC;
+  --good:#3E8E5B;
+  --muted:#5B6570;
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --sidebar-w:264px;
+  --font-display:'Space Grotesk', sans-serif;
+  --font-body:'Inter', sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+  --shadow-card: 0 1px 2px rgba(18,24,31,0.04), 0 8px 24px -12px rgba(18,24,31,0.12);
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+}
+body{
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:var(--paper);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%; display:block;}
+a{color:inherit; text-decoration:none;}
+ul{list-style:none;}
+button{font-family:inherit; cursor:pointer;}
+input,textarea,select{font-family:inherit;}
+h1,h2,h3,h4{font-family:var(--font-display); font-weight:600; letter-spacing:-0.01em; color:var(--ink);}
+.mono{font-family:var(--font-mono);}
+:focus-visible{outline:2px solid var(--brand); outline-offset:3px;}
+
+.wrap{max-width:1160px; margin:0 auto; padding:0 40px;}
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--brand);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:14px;
+}
+.eyebrow::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--amber); display:inline-block;}
+.section-head{max-width:640px; margin-bottom:44px;}
+.section-head h2{font-size:clamp(26px,3.4vw,36px); line-height:1.15; margin-bottom:12px;}
+.section-head p{color:var(--muted); font-size:16px;}
+section{padding:88px 0;}
+.section-alt{background:var(--paper-raised); border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft);}
+
+/* ============ LAYOUT SHELL ============ */
+.shell{display:flex; min-height:100vh;}
+
+/* ---- Sidebar ---- */
+.sidebar{
+  width:var(--sidebar-w);
+  flex-shrink:0;
+  background:var(--ink);
+  color:#EDEFEC;
+  position:fixed;
+  top:0; left:0; bottom:0;
+  display:flex;
+  flex-direction:column;
+  z-index:200;
+  transition:transform 0.28s ease;
+}
+.sidebar-brand{
+  padding:28px 24px 20px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.sidebar-brand .mark{
+  display:flex; align-items:center; gap:10px;
+  font-family:var(--font-display); font-weight:700; font-size:19px; color:#fff;
+}
+.sidebar-brand .mark .dot{
+  width:30px; height:30px; border-radius:8px;
+  background:linear-gradient(155deg, var(--brand), var(--brand-deep));
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-size:13px; font-weight:600; color:#fff;
+  flex-shrink:0;
+}
+.sidebar-brand .tagline{
+  font-family:var(--font-mono); font-size:11px; color:#8B968F;
+  margin-top:8px; letter-spacing:0.03em;
+}
+.sidebar-nav{flex:1; overflow-y:auto; padding:18px 14px;}
+.sidebar-nav .group-label{
+  font-family:var(--font-mono); font-size:10px; letter-spacing:0.12em; text-transform:uppercase;
+  color:#6E7A73; padding:14px 12px 8px;
+}
+.sidebar-nav a{
+  display:flex; align-items:center; gap:11px;
+  padding:10px 12px; border-radius:var(--radius-sm);
+  font-size:14px; color:#C7CCC5; font-weight:500;
+  position:relative;
+}
+.sidebar-nav a svg{width:17px; height:17px; flex-shrink:0; opacity:0.8;}
+.sidebar-nav a:hover{background:rgba(255,255,255,0.06); color:#fff;}
+.sidebar-nav a.active{background:rgba(15,110,99,0.35); color:#fff;}
+.sidebar-nav a.active::before{
+  content:""; position:absolute; left:-14px; top:8px; bottom:8px; width:3px;
+  background:var(--brand); border-radius:0 3px 3px 0;
+}
+.sidebar-foot{
+  padding:16px 20px 22px; border-top:1px solid rgba(255,255,255,0.08);
+}
+.status-pill{
+  display:flex; align-items:center; gap:8px;
+  font-family:var(--font-mono); font-size:11.5px; color:#A9E0BE;
+  background:rgba(62,142,91,0.14); border:1px solid rgba(62,142,91,0.3);
+  padding:8px 10px; border-radius:20px; margin-bottom:14px;
+}
+.status-pill .pulse{
+  width:7px; height:7px; border-radius:50%; background:#4FBE72; flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(79,190,114,0.6);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(79,190,114,0.55);}
+  70%{box-shadow:0 0 0 7px rgba(79,190,114,0);}
+  100%{box-shadow:0 0 0 0 rgba(79,190,114,0);}
+}
+.sidebar-cta{
+  display:block; text-align:center;
+  background:var(--amber); color:#241304; font-weight:600; font-size:13.5px;
+  padding:11px; border-radius:var(--radius-sm);
+}
+.sidebar-cta:hover{background:#eb9752;}
+
+.sidebar-close, .topbar-toggle{display:none;}
+
+/* ---- Main ---- */
+.main{
+  margin-left:var(--sidebar-w);
+  flex:1;
+  min-width:0;
+}
+.topbar{
+  display:none;
+  position:sticky; top:0; z-index:150;
+  background:rgba(245,246,243,0.92); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+  padding:14px 20px;
+  align-items:center; justify-content:space-between;
+}
+.topbar .mark{font-family:var(--font-display); font-weight:700; font-size:16px;}
+
+/* ============ HERO ============ */
+.hero{
+  padding:96px 0 70px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:"";
+  position:absolute; inset:0;
+  background:
+    radial-gradient(600px 300px at 85% -10%, var(--brand-tint), transparent 70%);
+  pointer-events:none;
+}
+.hero-grid{
+  display:grid; grid-template-columns:1.05fr 0.95fr; gap:56px; align-items:center;
+  position:relative;
+}
+.hero h1{
+  font-size:clamp(34px,4.6vw,54px);
+  line-height:1.06;
+  margin-bottom:20px;
+}
+.hero h1 em{
+  font-style:normal; color:var(--brand);
+  background:linear-gradient(transparent 62%, var(--amber-tint) 62%);
+}
+.hero p.lede{
+  font-size:17.5px; color:var(--ink-soft); max-width:480px; margin-bottom:30px;
+}
+.hero-actions{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:38px;}
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:13px 22px; border-radius:var(--radius-sm);
+  font-weight:600; font-size:14.5px; border:1px solid transparent;
+  transition:transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover{transform:translateY(-1px);}
+.btn-primary{background:var(--ink); color:#fff;}
+.btn-primary:hover{background:var(--brand-deep);}
+.btn-ghost{border-color:var(--line); color:var(--ink); background:transparent;}
+.btn-ghost:hover{border-color:var(--ink);}
+.btn-sm{padding:9px 16px; font-size:13px;}
+
+.hero-microstats{
+  display:flex; gap:28px; flex-wrap:wrap;
+}
+.hero-microstats div{border-left:2px solid var(--line); padding-left:12px;}
+.hero-microstats .num{font-family:var(--font-mono); font-size:20px; font-weight:600;}
+.hero-microstats .lbl{font-size:12px; color:var(--muted);}
+
+/* ---- Dispatch board (signature element) ---- */
+.dispatch-board{
+  background:var(--ink);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  box-shadow:var(--shadow-card);
+  position:relative;
+}
+.dispatch-board .db-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:2px 6px 16px;
+  border-bottom:1px solid rgba(255,255,255,0.09);
+  margin-bottom:14px;
+}
+.dispatch-board .db-head .title{
+  font-family:var(--font-mono); font-size:12px; color:#B9C2BB; letter-spacing:0.06em;
+}
+.dispatch-board .db-head .dots{display:flex; gap:6px;}
+.dispatch-board .db-head .dots span{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.18);}
+.ticket{
+  background:#1B242C;
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:10px;
+  padding:14px 16px;
+  margin-bottom:10px;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  gap:14px;
+  align-items:center;
+  opacity:0;
+  transform:translateY(6px);
+  animation:ticketIn 0.5s ease forwards;
+}
+.ticket:nth-child(2){animation-delay:0.12s;}
+.ticket:nth-child(3){animation-delay:0.24s;}
+.ticket:nth-child(4){animation-delay:0.36s;}
+@keyframes ticketIn{to{opacity:1; transform:translateY(0);}}
+.ticket .tid{font-family:var(--font-mono); font-size:11px; color:#7C8880;}
+.ticket .tinfo .tname{color:#EDEFEC; font-size:13.5px; font-weight:500;}
+.ticket .tinfo .tsub{font-family:var(--font-mono); font-size:11px; color:#7C8880; margin-top:2px;}
+.badge{
+  font-family:var(--font-mono); font-size:10.5px; padding:4px 9px; border-radius:20px;
+  white-space:nowrap;
+}
+.badge-resolved{background:rgba(62,142,91,0.18); color:#68CC8E;}
+.badge-progress{background:rgba(225,134,63,0.18); color:#F0A868;}
+.badge-new{background:rgba(255,255,255,0.09); color:#C7CCC5;}
+.db-foot{
+  display:flex; justify-content:space-between; align-items:center;
+  padding-top:12px; margin-top:4px;
+  font-family:var(--font-mono); font-size:11px; color:#7C8880;
+}
+.db-foot .live{display:flex; align-items:center; gap:6px; color:#68CC8E;}
+.db-foot .live .d{width:6px; height:6px; border-radius:50%; background:#68CC8E; animation:pulse 2s infinite;}
+
+/* ============ STATS BAND ============ */
+.stats-band{
+  padding:0;
+  background:var(--ink);
+  color:#fff;
+}
+.stats-grid{
+  display:grid; grid-template-columns:repeat(5,1fr);
+  border-left:1px solid rgba(255,255,255,0.08);
+}
+.stat-cell{
+  padding:38px 26px;
+  border-right:1px solid rgba(255,255,255,0.08);
+  border-top:1px solid rgba(255,255,255,0.08);
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.stat-cell .num{
+  font-family:var(--font-mono); font-weight:600; font-size:clamp(26px,2.6vw,34px);
+  color:#fff; display:flex; align-items:baseline; gap:2px;
+}
+.stat-cell .num .unit{font-size:16px; color:var(--amber);}
+.stat-cell .lbl{font-size:12.5px; color:#9AA5A0; margin-top:8px; line-height:1.4;}
+
+/* ============ SERVICES ============ */
+.svc-grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:22px;
+}
+.svc-card{
+  background:var(--paper-raised);
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius-md);
+  padding:26px 24px;
+  transition:border-color 0.15s ease, transform 0.15s ease;
+}
+.svc-card:hover{border-color:var(--brand); transform:translateY(-2px);}
+.svc-card .icn{
+  width:42px; height:42px; border-radius:10px;
+  background:var(--brand-tint); color:var(--brand-deep);
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:16px;
+}
+.svc-card .icn svg{width:22px; height:22px;}
+.svc-card h3{font-size:17px; margin-bottom:8px;}
+.svc-card p{font-size:14px; color:var(--muted);}
+.svc-card .tag{
+  display:inline-block; margin-top:14px;
+  font-family:var(--font-mono); font-size:11px; color:var(--brand);
+  border-top:1px dashed var(--line); padding-top:12px; width:100%;
+}
+
+/* ============ PROCESS (ticket lifecycle) ============ */
+.process-rail{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:0; position:relative;
+}
+.process-rail::before{
+  content:""; position:absolute; top:23px; left:6%; right:6%; height:1px; background:var(--line);
+}
+.p-step{padding:0 18px 0 0; position:relative;}
+.p-step .p-num{
+  width:46px; height:46px; border-radius:50%;
+  background:var(--paper-raised); border:1px solid var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-weight:600; font-size:15px;
+  margin-bottom:18px; position:relative; z-index:2;
+}
+.p-step h3{font-size:16px; margin-bottom:8px;}
+.p-step p{font-size:13.5px; color:var(--muted);}
+.p-step .p-meta{font-family:var(--font-mono); font-size:11px; color:var(--brand); margin-top:10px; display:block;}
+
+/* ============ INDUSTRIES ============ */
+.tag-cloud{display:flex; flex-wrap:wrap; gap:12px;}
+.tag-cloud .tag-item{
+  padding:10px 18px; border:1px solid var(--line); border-radius:30px;
+  font-size:13.5px; color:var(--ink-soft); background:var(--paper-raised);
+}
+
+/* ============ TESTIMONIALS (ticket-stub cards) ============ */
+.testi-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+.testi-card{
+  background:var(--paper-raised);
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius-md);
+  position:relative;
+  padding:24px 22px 20px;
+  overflow:hidden;
+}
+.testi-card::before{
+  content:""; position:absolute; left:0; top:56px; width:100%; height:0;
+  border-top:1px dashed var(--line);
+}
+.testi-card::after{
+  content:""; position:absolute; left:-9px; top:48px; width:18px; height:18px; border-radius:50%; background:var(--paper);
+  box-shadow: 100% 0 0 var(--paper);
+}
+.testi-top{display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:16px;}
+.testi-id{font-family:var(--font-mono); font-size:11px; color:var(--muted);}
+.stars{color:var(--amber); font-size:13px; letter-spacing:2px;}
+.testi-quote{font-size:14.5px; color:var(--ink-soft); margin:22px 0 18px; line-height:1.6;}
+.testi-person{display:flex; align-items:center; gap:10px;}
+.avatar{
+  width:36px; height:36px; border-radius:50%;
+  background:var(--brand); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-size:12px; font-weight:600;
+  flex-shrink:0;
+}
+.testi-person .name{font-size:13.5px; font-weight:600;}
+.testi-person .role{font-size:12px; color:var(--muted);}
+
+/* ============ TEAM ============ */
+.team-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:22px;}
+.team-card{
+  background:var(--paper-raised); border:1px solid var(--line-soft); border-radius:var(--radius-md);
+  padding:22px; text-align:left;
+}
+.team-card .avatar{width:52px; height:52px; font-size:15px; margin-bottom:14px;}
+.team-card h3{font-size:15.5px; margin-bottom:2px;}
+.team-card .role{font-size:12.5px; color:var(--brand); font-family:var(--font-mono); margin-bottom:10px;}
+.team-card p{font-size:13px; color:var(--muted);}
+
+/* ============ PRICING ============ */
+.pricing-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; align-items:stretch;}
+.price-card{
+  background:var(--paper-raised); border:1px solid var(--line-soft); border-radius:var(--radius-md);
+  padding:30px 26px; display:flex; flex-direction:column;
+}
+.price-card.featured{
+  border-color:var(--ink); box-shadow:var(--shadow-card); position:relative; transform:translateY(-6px);
+}
+.price-card.featured .ribbon{
+  position:absolute; top:-12px; right:24px;
+  background:var(--amber); color:#241304; font-family:var(--font-mono);
+  font-size:11px; padding:5px 10px; border-radius:20px; font-weight:600;
+}
+.price-card h3{font-size:16px; margin-bottom:6px;}
+.price-card .sub{font-size:13px; color:var(--muted); margin-bottom:20px;}
+.price-card .amount{font-family:var(--font-mono); font-size:34px; font-weight:600; margin-bottom:4px;}
+.price-card .amount .per{font-size:13px; color:var(--muted); font-family:var(--font-body);}
+.price-card ul{margin:22px 0 26px; flex:1;}
+.price-card li{
+  font-size:13.5px; color:var(--ink-soft); padding:8px 0; border-top:1px solid var(--line-soft);
+  display:flex; gap:9px; align-items:flex-start;
+}
+.price-card li:first-child{border-top:none;}
+.price-card li svg{width:15px; height:15px; color:var(--brand); flex-shrink:0; margin-top:2px;}
+
+/* ============ FAQ ============ */
+.faq-list{border-top:1px solid var(--line);}
+.faq-item{border-bottom:1px solid var(--line);}
+.faq-q{
+  width:100%; text-align:left; background:none; border:none;
+  padding:20px 4px; display:flex; justify-content:space-between; align-items:center;
+  font-size:15.5px; font-weight:500; color:var(--ink);
+}
+.faq-q .plus{
+  width:22px; height:22px; border-radius:50%; border:1px solid var(--line); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:14px; color:var(--muted);
+  transition:transform 0.2s ease;
+}
+.faq-item.open .faq-q .plus{transform:rotate(45deg); border-color:var(--ink); color:var(--ink);}
+.faq-a{max-height:0; overflow:hidden; transition:max-height 0.25s ease;}
+.faq-a p{font-size:14px; color:var(--muted); padding:0 4px 20px; max-width:640px;}
+
+/* ============ CONTACT ============ */
+.contact-grid{display:grid; grid-template-columns:1fr 1fr; gap:56px;}
+.field{margin-bottom:18px;}
+.field label{display:block; font-size:12.5px; font-weight:600; margin-bottom:7px; color:var(--ink-soft);}
+.field input, .field textarea, .field select{
+  width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius-sm);
+  background:var(--paper-raised); font-size:14px; color:var(--ink);
+}
+.field input:focus, .field textarea:focus, .field select:focus{border-color:var(--brand);}
+.field-row{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.form-note{font-size:12px; color:var(--muted); margin-top:6px;}
+.contact-info-card{
+  background:var(--ink); color:#EDEFEC; border-radius:var(--radius-lg); padding:30px;
+}
+.contact-info-card h3{color:#fff; font-size:18px; margin-bottom:8px;}
+.contact-info-card p{color:#9AA5A0; font-size:13.5px; margin-bottom:22px;}
+.contact-row{display:flex; gap:12px; padding:14px 0; border-top:1px solid rgba(255,255,255,0.08);}
+.contact-row:first-of-type{border-top:none;}
+.contact-row .k{font-family:var(--font-mono); font-size:11px; color:#7C8880; width:90px; flex-shrink:0; padding-top:2px;}
+.contact-row .v{font-size:13.5px; color:#EDEFEC;}
+.map-box{
+  margin-top:20px; height:150px; border-radius:10px;
+  background:
+    linear-gradient(rgba(15,110,99,0.25), rgba(15,110,99,0.25)),
+    repeating-linear-gradient(45deg, #24302B 0 2px, #1B242C 2px 22px);
+  border:1px solid rgba(255,255,255,0.08);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-size:11px; color:#9AA5A0;
+}
+.toast{
+  position:fixed; bottom:24px; right:24px; background:var(--ink); color:#fff;
+  padding:14px 20px; border-radius:var(--radius-sm); font-size:13.5px;
+  display:flex; align-items:center; gap:10px; box-shadow:var(--shadow-card);
+  transform:translateY(20px); opacity:0; pointer-events:none; transition:all 0.25s ease; z-index:400;
+}
+.toast.show{transform:translateY(0); opacity:1;}
+.toast .d{width:8px; height:8px; border-radius:50%; background:#68CC8E;}
+
+/* ============ FOOTER ============ */
+footer{background:var(--ink); color:#9AA5A0; padding:60px 0 26px;}
+.foot-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr 1.2fr; gap:32px; padding-bottom:44px; border-bottom:1px solid rgba(255,255,255,0.08);}
+.foot-brand .mark{font-family:var(--font-display); color:#fff; font-weight:700; font-size:17px; margin-bottom:10px;}
+.foot-brand p{font-size:13px; line-height:1.6; max-width:230px;}
+.foot-col h4{color:#fff; font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:14px; font-family:var(--font-mono); font-weight:500;}
+.foot-col a, .foot-col li{display:block; font-size:13.5px; padding:6px 0; color:#9AA5A0;}
+.foot-col a:hover{color:#fff;}
+.newsletter-row{display:flex; gap:0; margin-top:10px;}
+.newsletter-row input{
+  flex:1; padding:10px 12px; border-radius:6px 0 0 6px; border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.04); color:#fff; font-size:13px;
+}
+.newsletter-row button{
+  padding:10px 14px; border-radius:0 6px 6px 0; background:var(--brand); color:#fff; border:none; font-size:13px; font-weight:600;
+}
+.foot-bottom{display:flex; justify-content:space-between; align-items:center; padding-top:22px; font-size:12.5px; flex-wrap:wrap; gap:12px;}
+.foot-bottom .legal-links{display:flex; gap:18px;}
+.foot-bottom a:hover{color:#fff;}
+.social-row{display:flex; gap:10px;}
+.social-row a{
+  width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,0.15);
+  display:flex; align-items:center; justify-content:center;
+}
+.social-row a:hover{border-color:#fff;}
+.social-row svg{width:14px; height:14px;}
+
+/* ============ SCROLLBAR / MISC ============ */
+.sidebar-nav::-webkit-scrollbar{width:5px;}
+.sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15); border-radius:3px;}
+
+.reveal{opacity:0; transform:translateY(14px); transition:opacity 0.5s ease, transform 0.5s ease;}
+.reveal.in{opacity:1; transform:translateY(0);}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1080px){
+  .stats-grid{grid-template-columns:repeat(3,1fr);}
+  .team-grid{grid-template-columns:repeat(2,1fr);}
+  .foot-grid{grid-template-columns:1fr 1fr; row-gap:30px;}
+}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;}
+  .svc-grid, .testi-grid, .pricing-grid{grid-template-columns:repeat(2,1fr);}
+  .process-rail{grid-template-columns:repeat(2,1fr); row-gap:36px;}
+  .process-rail::before{display:none;}
+  .contact-grid{grid-template-columns:1fr;}
+}
+@media (max-width:760px){
+  .sidebar{transform:translateX(-100%); box-shadow:0 0 0 2000px rgba(0,0,0,0);}
+  .sidebar.open{transform:translateX(0); box-shadow:20px 0 60px rgba(0,0,0,0.35);}
+  .main{margin-left:0;}
+  .topbar{display:flex;}
+  .topbar-toggle{
+    display:flex; align-items:center; justify-content:center;
+    width:36px; height:36px; border:1px solid var(--line); border-radius:8px; background:var(--paper-raised);
+  }
+  .sidebar-close{
+    display:flex; align-items:center; justify-content:center;
+    position:absolute; top:24px; right:18px; width:28px; height:28px;
+    color:#9AA5A0; font-size:18px; border-radius:6px;
+  }
+  .wrap{padding:0 20px;}
+  section{padding:56px 0;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .svc-grid, .testi-grid, .pricing-grid, .team-grid{grid-template-columns:1fr;}
+  .price-card.featured{transform:none;}
+  .foot-grid{grid-template-columns:1fr;}
+  .field-row{grid-template-columns:1fr;}
+}
+
+/* overlay for mobile sidebar */
+.overlay{display:none; position:fixed; inset:0; background:rgba(10,14,10,0.4); z-index:190;}
+.overlay.show{display:block;}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="shell">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button>
+    <div class="sidebar-brand">
+      <div class="mark"><span class="dot">NX</span> Nexus</div>
+      <div class="tagline">CLIENT SUPPORT OPERATIONS</div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="group-label">Overview</div>
+      <a href="#home" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"/></svg>Home</a>
+      <a href="#stats" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>Performance</a>
+
+      <div class="group-label">Company</div>
+      <a href="#services" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Services</a>
+      <a href="#process" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>How it works</a>
+      <a href="#industries" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M6 21V8l6-4 6 4v13M10 21v-6h4v6"/></svg>Industries</a>
+      <a href="#team" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M2 20c0-3.3 3-6 7-6s7 2.7 7 6"/><circle cx="17" cy="8" r="3" opacity="0.6"/></svg>Team</a>
+
+      <div class="group-label">Work with us</div>
+      <a href="#testimonials" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Testimonials</a>
+      <a href="#pricing" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Pricing</a>
+      <a href="#faq" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.7-2.5 2-2.5 4"/><path d="M12 17h.01"/></svg>FAQ</a>
+      <a href="#contact" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>Contact</a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="status-pill"><span class="pulse"></span> All systems operational</div>
+      <a href="#contact" class="sidebar-cta">Talk to sales →</a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+
+    <div class="topbar">
+      <button class="topbar-toggle" id="topbarToggle" aria-label="Open menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="mark">Nexus</div>
+      <a href="#contact" class="btn btn-primary btn-sm">Contact</a>
+    </div>
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Client Support Operations</div>
+          <h1>Support tickets close.<br>Client relationships <em>don't.</em></h1>
+          <p class="lede">Nexus Client Support runs the helpdesk, onboarding, and account operations behind growing SaaS and services companies — so every customer conversation ends resolved, not resigned.</p>
+          <div class="hero-actions">
+            <a href="#contact" class="btn btn-primary">Get a proposal</a>
+            <a href="#process" class="btn btn-ghost">See how we work</a>
+          </div>
+          <div class="hero-microstats">
+            <div><div class="num">97%</div><div class="lbl">Customer satisfaction</div></div>
+            <div><div class="num">98%</div><div class="lbl">Employee satisfaction</div></div>
+            <div><div class="num">4.1m</div><div class="lbl">Avg. first response</div></div>
+          </div>
+        </div>
+
+        <div class="dispatch-board">
+          <div class="db-head">
+            <div class="title">QUEUE / #DISPATCH-04</div>
+            <div class="dots"><span></span><span></span><span></span></div>
+          </div>
+          <div class="ticket">
+            <span class="tid mono">#8841</span>
+            <div class="tinfo"><div class="tname">Billing sync failure — Atlas Freight</div><div class="tsub">Routed to Tier 2 · 0:42</div></div>
+            <span class="badge badge-resolved">Resolved</span>
+          </div>
+          <div class="ticket">
+            <span class="tid mono">#8842</span>
+            <div class="tinfo"><div class="tname">Onboarding walkthrough — Marlow Labs</div><div class="tsub">Assigned · Priya S.</div></div>
+            <span class="badge badge-progress">In progress</span>
+          </div>
+          <div class="ticket">
+            <span class="tid mono">#8843</span>
+            <div class="tinfo"><div class="tname">API rate limit question — Cedar Grid</div><div class="tsub">Just now</div></div>
+            <span class="badge badge-new">New</span>
+          </div>
+          <div class="ticket">
+            <span class="tid mono">#8844</span>
+            <div class="tinfo"><div class="tname">Refund request — Nord & Hale</div><div class="tsub">Routed to Billing · 1:15</div></div>
+            <span class="badge badge-resolved">Resolved</span>
+          </div>
+          <div class="db-foot">
+            <span class="live"><span class="d"></span> Live queue</span>
+            <span>Avg. handle time 6m 12s</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STATS BAND ================= -->
+    <section class="stats-band" id="stats">
+      <div class="wrap" style="padding:0;">
+        <div class="stats-grid">
+          <div class="stat-cell reveal"><div class="num" data-count="97"><span>0</span><span class="unit">%</span></div><div class="lbl">Customer satisfaction (CSAT)</div></div>
+          <div class="stat-cell reveal"><div class="num" data-count="98"><span>0</span><span class="unit">%</span></div><div class="lbl">Employee satisfaction (eNPS)</div></div>
+          <div class="stat-cell reveal"><div class="num" data-count="24"><span>0</span><span class="unit">/7</span></div><div class="lbl">Coverage, every day of the year</div></div>
+          <div class="stat-cell reveal"><div class="num" data-count="99"><span>0</span><span class="unit">.9%</span></div><div class="lbl">Platform uptime, trailing 12 months</div></div>
+          <div class="stat-cell reveal"><div class="num" data-count="180"><span>0</span><span class="unit">k+</span></div><div class="lbl">Tickets resolved this year</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SERVICES ================= -->
+    <section id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Services</div>
+          <h2>One team, every support surface</h2>
+          <p>Nexus plugs into your product and your inbox alike. Pick a single channel or hand us the entire client-support function.</p>
+        </div>
+
+        <div class="svc-grid">
+          <div class="svc-card reveal">
+            <div class="icn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 1 9 9"/><path d="M3 12h4M3 16h3"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+            <h3>24/7 live support</h3>
+            <p>Phone, chat, and email coverage staffed around the clock by agents trained on your product, not a generic script.</p>
+            <span class="tag">SLA: first response &lt; 5 min</span>
+          </div>
+          <div class="svc-card reveal">
+            <div class="icn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H8l-4 4z"/></svg></div>
+            <h3>Technical helpdesk</h3>
+            <p>Tier 1–3 escalation paths for product bugs, integration issues, and edge cases — with engineering hand-off when needed.</p>
+            <span class="tag">Avg. resolution: 6m 12s</span>
+          </div>
+          <div class="svc-card reveal">
+            <div class="icn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></div>
+            <h3>Onboarding &amp; training</h3>
+            <p>Structured kickoff calls, walkthroughs, and knowledge-base builds that get new customers to first value faster.</p>
+            <span class="tag">Time-to-value: 3.2 days avg.</span>
+          </div>
+          <div class="svc-card reveal">
+            <div class="icn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg></div>
+            <h3>Multichannel inbox</h3>
+            <p>Email, live chat, WhatsApp, and social DMs unified into one queue — nothing falls through the cracks.</p>
+            <span class="tag">6 channels, 1 view</span>
+          </div>
+          <div class="svc-card reveal">
+            <div class="icn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6.5 7-6.5s7 2.9 7 6.5"/></svg></div>
+            <h3>Dedicated account managers</h3>
+            <p>Named contacts for your highest-value accounts, running quarterly reviews and proactive health checks.</p>
+            <span class="tag">1 CSM per 40 accounts</span>
+          </div>
+          <div class="svc-card reveal">
+            <div class="icn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M12 19V4M20 19v-6"/></svg></div>
+            <h3>Analytics &amp; reporting</h3>
+            <p>Weekly and monthly dashboards on CSAT, volume, and root-cause trends, delivered straight to your leadership team.</p>
+            <span class="tag">Live dashboard access</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROCESS ================= -->
+    <section class="section-alt" id="process">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">How it works</div>
+          <h2>The life of a support ticket</h2>
+          <p>Every conversation follows the same four-stage path, whether it starts as a one-line chat or an escalated incident.</p>
+        </div>
+
+        <div class="process-rail">
+          <div class="p-step reveal">
+            <div class="p-num mono">01</div>
+            <h3>Submit</h3>
+            <p>A customer reaches out by chat, email, or phone. It's logged and acknowledged automatically within seconds.</p>
+            <span class="p-meta">&lt; 30 sec acknowledgment</span>
+          </div>
+          <div class="p-step reveal">
+            <div class="p-num mono">02</div>
+            <h3>Route</h3>
+            <p>Smart triage sends the ticket to the right specialist — billing, technical, or account management — no bouncing around.</p>
+            <span class="p-meta">Auto-routed by category</span>
+          </div>
+          <div class="p-step reveal">
+            <div class="p-num mono">03</div>
+            <h3>Resolve</h3>
+            <p>The assigned agent works the issue to closure, looping in engineering or leadership only when genuinely needed.</p>
+            <span class="p-meta">6m 12s avg. handle time</span>
+          </div>
+          <div class="p-step reveal">
+            <div class="p-num mono">04</div>
+            <h3>Follow up</h3>
+            <p>A satisfaction check goes out after every close, and repeat issues get flagged for your product team automatically.</p>
+            <span class="p-meta">CSAT captured on 91% of tickets</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INDUSTRIES ================= -->
+    <section id="industries">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Industries</div>
+          <h2>Built for teams with real stakes in every ticket</h2>
+          <p>Our playbooks flex by industry — the escalation rules for a fintech chargeback aren't the ones for a shipping delay.</p>
+        </div>
+        <div class="tag-cloud">
+          <span class="tag-item">SaaS &amp; software</span>
+          <span class="tag-item">Fintech &amp; payments</span>
+          <span class="tag-item">E-commerce &amp; retail</span>
+          <span class="tag-item">Logistics &amp; freight</span>
+          <span class="tag-item">Healthtech</span>
+          <span class="tag-item">EdTech</span>
+          <span class="tag-item">Marketplaces</span>
+          <span class="tag-item">Insurance</span>
+          <span class="tag-item">Travel &amp; hospitality</span>
+          <span class="tag-item">Professional services</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TESTIMONIALS ================= -->
+    <section class="section-alt" id="testimonials">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Testimonials</div>
+          <h2>What clients say after the ticket closes</h2>
+          <p>Illustrative feedback from companies who've handed their support desk to Nexus.</p>
+        </div>
+
+        <div class="testi-grid">
+          <div class="testi-card reveal">
+            <div class="testi-top"><span class="testi-id mono">FB-2291</span><span class="stars">★★★★★</span></div>
+            <p class="testi-quote">"We stopped worrying about weekend coverage the week Nexus took over. Our CSAT jumped within the first quarter."</p>
+            <div class="testi-person"><div class="avatar">RM</div><div><div class="name">Rhea Malhotra</div><div class="role">COO, Atlas Freight</div></div></div>
+          </div>
+          <div class="testi-card reveal">
+            <div class="testi-top"><span class="testi-id mono">FB-2314</span><span class="stars">★★★★★</span></div>
+            <p class="testi-quote">"Their onboarding team gets new customers to value faster than our own team did. It's the first support vendor that's felt like a partner."</p>
+            <div class="testi-person"><div class="avatar">DK</div><div><div class="name">Daniel Kessler</div><div class="role">VP Customer, Marlow Labs</div></div></div>
+          </div>
+          <div class="testi-card reveal">
+            <div class="testi-top"><span class="testi-id mono">FB-2358</span><span class="stars">★★★★★</span></div>
+            <p class="testi-quote">"The monthly reporting alone changed how our product roadmap gets prioritized. We finally see the patterns behind the tickets."</p>
+            <div class="testi-person"><div class="avatar">SO</div><div><div class="name">Sofia Ortega</div><div class="role">Head of Ops, Cedar Grid</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TEAM ================= -->
+    <section id="team">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Leadership</div>
+          <h2>The people behind the queue</h2>
+          <p>A small leadership team keeping several hundred support specialists aligned to one standard.</p>
+        </div>
+        <div class="team-grid">
+          <div class="team-card reveal">
+            <div class="avatar">JW</div>
+            <h3>Jonah Whitfield</h3>
+            <div class="role">Chief Executive Officer</div>
+            <p>Fourteen years building support operations for high-growth software companies.</p>
+          </div>
+          <div class="team-card reveal">
+            <div class="avatar">AN</div>
+            <h3>Amara Nwosu</h3>
+            <div class="role">VP, Client Operations</div>
+            <p>Leads the account management team and owns the CSAT and eNPS scorecards.</p>
+          </div>
+          <div class="team-card reveal">
+            <div class="avatar">TL</div>
+            <h3>Theo Lindqvist</h3>
+            <div class="role">Head of Technical Support</div>
+            <p>Runs the Tier 2/3 escalation desk and the engineering hand-off process.</p>
+          </div>
+          <div class="team-card reveal">
+            <div class="avatar">MP</div>
+            <h3>Maya Prasad</h3>
+            <div class="role">Head of People</div>
+            <p>Built the training and coaching program behind Nexus's 98% employee satisfaction score.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PRICING ================= -->
+    <section class="section-alt" id="pricing">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Pricing</div>
+          <h2>Plans that scale with your ticket volume</h2>
+          <p>All plans include onboarding, a dedicated Slack channel, and monthly reporting. Illustrative pricing for this preview site.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card reveal">
+            <h3>Starter</h3>
+            <div class="sub">For small teams testing outsourced support</div>
+            <div class="amount">$1,900<span class="per">/mo</span></div>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Up to 500 tickets / month</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Email + chat coverage</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Business-hours support</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Monthly reporting</li>
+            </ul>
+            <a href="#contact" class="btn btn-ghost">Get started</a>
+          </div>
+          <div class="price-card featured reveal">
+            <span class="ribbon">Most popular</span>
+            <h3>Growth</h3>
+            <div class="sub">For scaling teams needing 24/7 coverage</div>
+            <div class="amount">$4,500<span class="per">/mo</span></div>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Up to 2,500 tickets / month</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Phone + chat + email + social</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>24/7 coverage</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Dedicated account manager</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Weekly reporting</li>
+            </ul>
+            <a href="#contact" class="btn btn-primary">Get started</a>
+          </div>
+          <div class="price-card reveal">
+            <h3>Enterprise</h3>
+            <div class="sub">For complex, high-volume operations</div>
+            <div class="amount">Custom</div>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Unlimited ticket volume</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Custom SLAs &amp; escalation paths</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Dedicated pod of agents</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Quarterly business reviews</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-9"/></svg>Custom integrations</li>
+            </ul>
+            <a href="#contact" class="btn btn-ghost">Talk to sales</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">FAQ</div>
+          <h2>Questions we hear before kickoff</h2>
+          <p>Can't find what you're after? Reach out and we'll answer directly.</p>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <div class="faq-item">
+            <button class="faq-q">How fast can we go live? <span class="plus">+</span></button>
+            <div class="faq-a"><p>Most teams are live within two to three weeks — the first covers agent training on your product, the second covers a shadowed launch alongside your existing team.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Do you use our existing helpdesk tool? <span class="plus">+</span></button>
+            <div class="faq-a"><p>Yes. We work inside whatever ticketing platform you already run, and we can also stand up a new one for you if you're starting fresh.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">How do you keep quality consistent? <span class="plus">+</span></button>
+            <div class="faq-a"><p>Every agent is certified on your product before taking live tickets, and a dedicated QA specialist reviews a sample of conversations each week against your standards.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Can we scale coverage up or down? <span class="plus">+</span></button>
+            <div class="faq-a"><p>Plans flex monthly with your ticket volume — seasonal spikes and product launches are accounted for in your account manager's staffing plan.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">What does reporting actually include? <span class="plus">+</span></button>
+            <div class="faq-a"><p>CSAT trends, volume by category, first-response and resolution times, and a root-cause summary your product team can act on — delivered on a cadence you choose.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+    <section class="section-alt" id="contact">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Contact</div>
+          <h2>Tell us about your queue</h2>
+          <p>Share a bit about your support volume and we'll follow up with a tailored proposal within one business day.</p>
+        </div>
+
+        <div class="contact-grid">
+          <form id="contactForm" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="fname">Full name</label>
+                <input id="fname" type="text" placeholder="Jordan Blake" required>
+              </div>
+              <div class="field">
+                <label for="femail">Work email</label>
+                <input id="femail" type="email" placeholder="jordan@company.com" required>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="fcompany">Company</label>
+                <input id="fcompany" type="text" placeholder="Company name">
+              </div>
+              <div class="field">
+                <label for="fvolume">Monthly ticket volume</label>
+                <select id="fvolume">
+                  <option>Under 500</option>
+                  <option>500 – 2,500</option>
+                  <option>2,500 – 10,000</option>
+                  <option>10,000+</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fmessage">What do you need help with?</label>
+              <textarea id="fmessage" rows="4" placeholder="Tell us about your current support setup..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Send message</button>
+            <div class="form-note">This is a demo form — no data is transmitted or stored anywhere.</div>
+          </form>
+
+          <div>
+            <div class="contact-info-card">
+              <h3>Reach the team</h3>
+              <p>Prefer to skip the form? Here's how to find us directly.</p>
+              <div class="contact-row"><div class="k">Email</div><div class="v">hello@nexusclientsupport.example</div></div>
+              <div class="contact-row"><div class="k">Phone</div><div class="v">+1 (555) 013-0192</div></div>
+              <div class="contact-row"><div class="k">HQ</div><div class="v">400 Meridian Ave, Suite 220, Austin, TX</div></div>
+              <div class="contact-row"><div class="k">Hours</div><div class="v">Support: 24/7 · Sales: Mon–Fri, 8a–6p CT</div></div>
+              <div class="map-box">MAP PREVIEW — 400 MERIDIAN AVE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <div class="mark">Nexus Client Support</div>
+            <p>Outsourced client support operations for growing companies — helpdesk, onboarding, and account management under one roof.</p>
+            <div class="social-row" style="margin-top:18px;">
+              <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.5 8.65 21 11 21 14.2V21h-4v-6.1c0-1.46-.03-3.33-2.03-3.33-2.03 0-2.34 1.6-2.34 3.22V21H9z"/></svg></a>
+              <a href="#" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h4.6l4 5.6L16.4 3H21l-6.9 8.6L21.4 21h-4.6l-4.3-6-5.2 6H3l7.3-8.9z"/></svg></a>
+              <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+            </div>
+          </div>
+          <div class="foot-col">
+            <h4>Company</h4>
+            <a href="#home">Overview</a>
+            <a href="#team">Leadership</a>
+            <a href="#testimonials">Testimonials</a>
+            <a href="#contact">Contact</a>
+          </div>
+          <div class="foot-col">
+            <h4>Services</h4>
+            <a href="#services">Live support</a>
+            <a href="#services">Technical helpdesk</a>
+            <a href="#services">Onboarding</a>
+            <a href="#pricing">Pricing</a>
+          </div>
+          <div class="foot-col">
+            <h4>Resources</h4>
+            <a href="#faq">FAQ</a>
+            <a href="#process">How it works</a>
+            <a href="#industries">Industries</a>
+            <a href="#stats">Performance</a>
+          </div>
+          <div class="foot-col">
+            <h4>Stay updated</h4>
+            <p style="font-size:13px; margin-bottom:0;">Monthly notes on support ops, sent occasionally.</p>
+            <div class="newsletter-row">
+              <input type="email" placeholder="you@company.com" aria-label="Email for newsletter">
+              <button id="newsletterBtn">Join</button>
+            </div>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>© 2026 Nexus Client Support. A demonstration website — not a real company.</span>
+          <div class="legal-links">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Security</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="d"></span><span id="toastMsg">Message sent.</span></div>
+
+<script>
+// ---- Mobile sidebar toggle ----
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const openBtn = document.getElementById('topbarToggle');
+const closeBtn = document.getElementById('sidebarClose');
+function openSidebar(){ sidebar.classList.add('open'); overlay.classList.add('show'); }
+function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+openBtn && openBtn.addEventListener('click', openSidebar);
+closeBtn && closeBtn.addEventListener('click', closeSidebar);
+overlay.addEventListener('click', closeSidebar);
+document.querySelectorAll('#sidebarNav a').forEach(a=>a.addEventListener('click', closeSidebar));
+
+// ---- Active nav link on scroll ----
+const navLinks = document.querySelectorAll('#sidebarNav a[data-nav]');
+const sections = Array.from(navLinks).map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+function setActive(){
+  let idx = 0;
+  const y = window.scrollY + 140;
+  sections.forEach((sec,i)=>{ if(sec.offsetTop <= y) idx = i; });
+  navLinks.forEach(a=>a.classList.remove('active'));
+  navLinks[idx] && navLinks[idx].classList.add('active');
+}
+window.addEventListener('scroll', setActive, {passive:true});
+setActive();
+
+// ---- Reveal on scroll ----
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+},{threshold:0.15});
+revealEls.forEach(el=>io.observe(el));
+
+// ---- Animated stat counters ----
+const statEls = document.querySelectorAll('.stat-cell .num');
+let counted = false;
+function countUp(){
+  if(counted) return;
+  const band = document.getElementById('stats');
+  const rect = band.getBoundingClientRect();
+  if(rect.top < window.innerHeight * 0.8){
+    counted = true;
+    statEls.forEach(el=>{
+      const target = parseInt(el.getAttribute('data-count'),10);
+      const span = el.querySelector('span');
+      let cur = 0;
+      const step = Math.max(1, Math.round(target/40));
+      const t = setInterval(()=>{
+        cur += step;
+        if(cur >= target){ cur = target; clearInterval(t); }
+        span.textContent = cur;
+      }, 22);
+    });
+  }
+}
+window.addEventListener('scroll', countUp, {passive:true});
+countUp();
+
+// ---- FAQ accordion ----
+document.querySelectorAll('.faq-item').forEach(item=>{
+  const q = item.querySelector('.faq-q');
+  const a = item.querySelector('.faq-a');
+  q.addEventListener('click', ()=>{
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(o=>{
+      o.classList.remove('open'); o.querySelector('.faq-a').style.maxHeight = null;
+    });
+    if(!isOpen){
+      item.classList.add('open');
+      a.style.maxHeight = a.scrollHeight + 'px';
+    }
+  });
+});
+
+// ---- Toast helper ----
+const toast = document.getElementById('toast');
+const toastMsg = document.getElementById('toastMsg');
+function showToast(msg){
+  toastMsg.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 3200);
+}
+
+// ---- Contact form (front-end only) ----
+document.getElementById('contactForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const name = document.getElementById('fname').value.trim();
+  const email = document.getElementById('femail').value.trim();
+  if(!name || !email){ showToast('Please fill in your name and email.'); return; }
+  showToast('Thanks, ' + name.split(' ')[0] + ' — this is a demo, no message was actually sent.');
+  this.reset();
+});
+
+// ---- Newsletter (front-end only) ----
+document.getElementById('newsletterBtn').addEventListener('click', function(e){
+  e.preventDefault();
+  showToast('Demo only — newsletter signup is not connected.');
+});
+</script>
+</body>
+</html>
